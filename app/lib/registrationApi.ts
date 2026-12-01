@@ -45,7 +45,8 @@ export interface RegistrationPayload {
   preferredLanguage: string;
   veteranStatus: string;
   isPublicAssessment: string;
-  password: string;
+  /** Omitted for Community Owners: they get no login account. */
+  password?: string;
   /** Human-readable membership pathway label, e.g. "Patron Member". */
   membershipType: string;
   /** Google reCAPTCHA v3 token; the backend must verify it via siteverify. */
@@ -221,8 +222,7 @@ export async function submitRegistration(payload: RegistrationPayload): Promise<
     language_code: payload.preferredLanguage,
     veteran_status: payload.veteranStatus,
     public_assistance: payload.isPublicAssessment,
-    password: payload.password,
-    password_confirmation: payload.password,
+    ...(payload.password ? { password: payload.password, password_confirmation: payload.password } : {}),
     source: 'acoop',
     membership_type: payload.membershipType,
     'g-recaptcha-response': payload.recaptchaToken,
