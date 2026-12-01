@@ -213,6 +213,8 @@ export default function JoinCoopForm({ initialMembershipType }: { initialMembers
 
   // "Corporate / Sponsor Member" submits as a partner/vendor application (VendorForm's field set) instead.
   const isVendorMode = membershipType === 'sponsor';
+  // Community Owners get no login account, so the form asks for no password.
+  const isOwnerMode = membershipType === 'owner';
   const [vendorForm, setVendorForm] = useState<VendorFormState>(INITIAL_VENDOR);
   const [vendorErrors, setVendorErrors] = useState<VendorErrors>({});
 
@@ -368,10 +370,12 @@ export default function JoinCoopForm({ initialMembershipType }: { initialMembers
     if (!form.confirmEmail.trim()) e.confirmEmail = 'Please confirm your email.';
     else if (form.email !== form.confirmEmail) e.confirmEmail = 'Emails do not match.';
 
-    if (!form.password) e.password = 'Password is required.';
-    else if (form.password.length < 8) e.password = 'Password must be at least 8 characters.';
-    if (!form.confirmPassword) e.confirmPassword = 'Please confirm your password.';
-    else if (form.password !== form.confirmPassword) e.confirmPassword = 'Passwords do not match.';
+    if (!isOwnerMode) {
+      if (!form.password) e.password = 'Password is required.';
+      else if (form.password.length < 8) e.password = 'Password must be at least 8 characters.';
+      if (!form.confirmPassword) e.confirmPassword = 'Please confirm your password.';
+      else if (form.password !== form.confirmPassword) e.confirmPassword = 'Passwords do not match.';
+    }
 
     if (!form.firstName.trim()) e.firstName = 'First name is required.';
     if (!form.lastName.trim()) e.lastName = 'Last name is required.';
@@ -501,7 +505,7 @@ export default function JoinCoopForm({ initialMembershipType }: { initialMembers
       preferredLanguage: form.preferredLanguage,
       veteranStatus: form.veteranStatus,
       isPublicAssessment: form.isPublicAssessment,
-      password: form.password,
+      password: isOwnerMode ? undefined : form.password,
       membershipType: membershipTypeLabel(membershipType),
       recaptchaToken,
     } satisfies RegistrationPayload);
@@ -553,6 +557,38 @@ export default function JoinCoopForm({ initialMembershipType }: { initialMembers
       </div>
     );
   }
+
+  // Email + confirm email: in Account Information for most members, in Contact Information for Community Owners.
+  const emailFields = (
+    <>
+      <div>
+        <Label htmlFor="email" required>Email Address</Label>
+        <input
+          id="email"
+          type="email"
+          autoComplete="email"
+          className={inputClass(!!errors.email)}
+          data-invalid={!!errors.email}
+          value={form.email}
+          onChange={(e) => set('email', e.target.value)}
+        />
+        <FieldError msg={errors.email} />
+      </div>
+      <div>
+        <Label htmlFor="confirmEmail" required>Confirm Email</Label>
+        <input
+          id="confirmEmail"
+          type="email"
+          autoComplete="email"
+          className={inputClass(!!errors.confirmEmail)}
+          data-invalid={!!errors.confirmEmail}
+          value={form.confirmEmail}
+          onChange={(e) => set('confirmEmail', e.target.value)}
+        />
+        <FieldError msg={errors.confirmEmail} />
+      </div>
+    </>
+  );
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5 p-5">
@@ -790,64 +826,41 @@ export default function JoinCoopForm({ initialMembershipType }: { initialMembers
         </>
       ) : (
         <>
-      {/* Account Information */}
-      <Section title="Account Information" subtitle="Use an email address that you can access easily.">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="email" required>Email Address</Label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              className={inputClass(!!errors.email)}
-              data-invalid={!!errors.email}
-              value={form.email}
-              onChange={(e) => set('email', e.target.value)}
-            />
-            <FieldError msg={errors.email} />
+      {/* Account Information (not shown to Community Owners: they get no account) */}
+      {!isOwnerMode && (
+        <Section title="Account Information" subtitle="Use an email address that you can access easily.">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {emailFields}
+            <div>
+              <Label htmlFor="password" required>Password</Label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                className={inputClass(!!errors.password)}
+                data-invalid={!!errors.password}
+                value={form.password}
+                onChange={(e) => set('password', e.target.value)}
+              />
+              <FieldError msg={errors.password} />
+            </div>
+            <div>
+              <Label htmlFor="confirmPassword" required>Confirm Password</Label>
+              <input
+                id="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                className={inputClass(!!errors.confirmPassword)}
+                data-invalid={!!errors.confirmPassword}
+                value={form.confirmPassword}
+                onChange={(e) => set('confirmPassword', e.target.value)}
+              />
+              <FieldError msg={errors.confirmPassword} />
+            </div>
           </div>
-          <div>
-            <Label htmlFor="confirmEmail" required>Confirm Email</Label>
-            <input
-              id="confirmEmail"
-              type="email"
-              autoComplete="email"
-              className={inputClass(!!errors.confirmEmail)}
-              data-invalid={!!errors.confirmEmail}
-              value={form.confirmEmail}
-              onChange={(e) => set('confirmEmail', e.target.value)}
-            />
-            <FieldError msg={errors.confirmEmail} />
-          </div>
-          <div>
-            <Label htmlFor="password" required>Password</Label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              placeholder="At least 8 characters"
-              className={inputClass(!!errors.password)}
-              data-invalid={!!errors.password}
-              value={form.password}
-              onChange={(e) => set('password', e.target.value)}
-            />
-            <FieldError msg={errors.password} />
-          </div>
-          <div>
-            <Label htmlFor="confirmPassword" required>Confirm Password</Label>
-            <input
-              id="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              className={inputClass(!!errors.confirmPassword)}
-              data-invalid={!!errors.confirmPassword}
-              value={form.confirmPassword}
-              onChange={(e) => set('confirmPassword', e.target.value)}
-            />
-            <FieldError msg={errors.confirmPassword} />
-          </div>
-        </div>
-      </Section>
+        </Section>
+      )}
 
       {/* Personal Details */}
       <Section title="Personal Details">
@@ -901,6 +914,7 @@ export default function JoinCoopForm({ initialMembershipType }: { initialMembers
       {/* Contact Information */}
       <Section title="Contact Information">
         <div className="space-y-4">
+          {isOwnerMode && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{emailFields}</div>}
           <div>
             <Label htmlFor="address" required>Address</Label>
             <input
