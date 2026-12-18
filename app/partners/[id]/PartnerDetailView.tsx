@@ -14,6 +14,7 @@ import {
   Star,
 } from 'lucide-react'
 import type { PartnerDetail } from '../../lib/partnersApi'
+import { htmlToText } from '../../lib/htmlText'
 
 const BADGE_COLORS = [
   'bg-cyan-50 text-cyan-600 border-cyan-100',
@@ -38,7 +39,7 @@ const POPULATION_METRICS = [
 ]
 
 function stripHtml(html: string) {
-  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  return htmlToText(html, { singleLine: true })
 }
 
 export default function PartnerDetailView({ partner }: { partner: PartnerDetail }) {
@@ -132,8 +133,8 @@ export default function PartnerDetailView({ partner }: { partner: PartnerDetail 
               <Clock className="w-5 h-5 text-blue-500" />
               <h3 className="font-bold text-gray-800 text-sm">Office Hours</h3>
             </div>
-            {partner.office_hours ? (
-              <p className="text-sm text-gray-600 whitespace-pre-line">{partner.office_hours}</p>
+            {htmlToText(partner.office_hours) ? (
+              <p className="text-sm text-gray-600 whitespace-pre-line">{htmlToText(partner.office_hours)}</p>
             ) : (
               <div className="text-sm text-gray-600 space-y-2">
                 <div className="flex justify-between">
@@ -352,7 +353,7 @@ export default function PartnerDetailView({ partner }: { partner: PartnerDetail 
                                         <span>Serving:</span>
                                       </div>
                                       <div className="text-blue-500 text-[14.5px]">
-                                        {program.geographic_coverage}
+                                        <span className="whitespace-pre-line">{htmlToText(program.geographic_coverage)}</span>
                                       </div>
                                     </div>
                                   )}

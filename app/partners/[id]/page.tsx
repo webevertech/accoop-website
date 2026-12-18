@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import sanitizeHtml from 'sanitize-html'
 import PartnerDetailView from './PartnerDetailView'
 import type { PartnerDetail } from '../../lib/partnersApi'
+import { htmlToText } from '../../lib/htmlText'
 
 // Partner rich-text fields are partner-submitted content that the view renders
 // as HTML, so strip anything executable here, server-side, before it reaches
@@ -50,8 +51,8 @@ export async function generateMetadata({
   if (!partner) return { title: 'Partner Not Found — ACCOOP' }
   return {
     title: `${partner.name} — ACCOOP Partners`,
-    description: partner.additional_notes
-      ? partner.additional_notes.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
+    description: htmlToText(partner.additional_notes)
+      ? htmlToText(partner.additional_notes, { singleLine: true }).slice(0, 160)
       : `Learn about ${partner.name}, a verified community partner in the ACCOOP network.`,
   }
 }
