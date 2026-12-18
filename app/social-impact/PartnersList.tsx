@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { MapPin, Check, CalendarDays } from 'lucide-react';
 import { getPartners, type Partner } from '../lib/partnersApi';
+import { htmlToText } from '../lib/htmlText';
 
 /** Two-letter monogram fallback when a partner has no logo. */
 function initials(name: string) {
@@ -21,6 +22,9 @@ function joinedDate(iso: string) {
 }
 
 function PartnerCard({ p }: { p: Partner }) {
+  // additional_notes is rich text from the partner portal editor; show it as plain text.
+  const notes = htmlToText(p.additional_notes, { singleLine: true });
+
   return (
     <article className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 h-full flex flex-col hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
       <div className="flex items-center gap-3 mb-4">
@@ -51,8 +55,8 @@ function PartnerCard({ p }: { p: Partner }) {
         </div>
       )}
 
-      {p.additional_notes && (
-        <p className="text-sm text-foreground/70 leading-relaxed mb-4 grow">{p.additional_notes}</p>
+      {notes && (
+        <p className="text-sm text-foreground/70 leading-relaxed mb-4 grow">{notes}</p>
       )}
 
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-foreground/55 pt-1">
