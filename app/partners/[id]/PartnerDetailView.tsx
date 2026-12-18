@@ -153,11 +153,12 @@ export default function PartnerDetailView({ partner }: { partner: PartnerDetail 
             )}
           </div>
 
-          {/* Location & Social Card */}
+          {/* Location & Social Card: hidden when the partner has neither an address nor social links */}
+          {(partner.display_address || hasSocialMedia) && (
           <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-3">
               <MapPin className="w-5 h-5 text-blue-500" />
-              <h3 className="font-bold text-gray-800 text-sm">1 Location</h3>
+              <h3 className="font-bold text-gray-800 text-sm">Location</h3>
             </div>
             {partner.display_address && (
               <p className="text-sm text-gray-600 mb-5 pl-7">{partner.display_address}</p>
@@ -206,6 +207,7 @@ export default function PartnerDetailView({ partner }: { partner: PartnerDetail 
               </div>
             )}
           </div>
+          )}
 
           {/* Advertisement placeholder */}
           <div className="rounded-xl border border-dashed border-gray-300 p-8 flex items-center justify-center text-gray-400 bg-gray-50 h-[120px]">
