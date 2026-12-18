@@ -200,6 +200,10 @@ export default function SponsorForm({ initialMembershipType }: { initialMembersh
   const [membershipType, setMembershipType] = useState<MembershipType>(initialMembershipType ?? 'sponsor');
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
+  // Set synchronously on the first click. `submitting` only takes effect on the
+  // next render, and the reCAPTCHA check runs before it is set, so a quick
+  // double click used to send two sign-ups and create two accounts.
+  const submitLock = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
@@ -512,11 +516,21 @@ export default function SponsorForm({ initialMembershipType }: { initialMembersh
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
+    if (submitLock.current) {
+      return;
+    }
+    submitLock.current = true;
+    setSubmitting(true);
     setSubmitError(null);
-    if (isVendorMode) {
-      await handleVendorSubmit();
-    } else {
-      await handleRegistrationSubmit();
+    try {
+      if (isVendorMode) {
+        await handleVendorSubmit();
+      } else {
+        await handleRegistrationSubmit();
+      }
+    } finally {
+      submitLock.current = false;
+      setSubmitting(false);
     }
   };
 
