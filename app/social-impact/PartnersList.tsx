@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { MapPin, Check, CalendarDays } from 'lucide-react';
+import { /* MapPin, (location count hidden below) */ Check, CalendarDays } from 'lucide-react';
 import { getPartners, type Partner } from '../lib/partnersApi';
 import { htmlToText } from '../lib/htmlText';
 
@@ -66,10 +66,13 @@ function PartnerCard({ p }: { p: Partner }) {
             Joined {joinedDate(p.created_at)}
           </span>
         )}
+        {/* Hidden: the API has no real location data, so this always showed "1 location".
+            Show it again once partners can record their locations.
         <span className="inline-flex items-center gap-1.5">
           <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
           {p.locations_count} {p.locations_count === 1 ? 'location' : 'locations'}
         </span>
+        */}
       </div>
     </article>
   );
