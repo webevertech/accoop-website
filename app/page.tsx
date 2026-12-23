@@ -181,7 +181,7 @@ export default function Home() {
               </div>
               <div className="absolute -bottom-6 -right-6 bg-accent text-foreground p-6 rounded-2xl shadow-xl">
                 <div className="text-2xl font-heading font-bold">Opening</div>
-                <div className="text-sm font-medium">Fall 2026</div>
+                <div className="text-sm font-medium">Spring 2027</div>
               </div>
             </div>
           </div>
@@ -272,7 +272,7 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center pt-2">
               <div className="flex items-center gap-2 text-foreground/80">
                 <Smartphone className="w-5 h-5" />
-                <span className="text-sm font-medium">Download the App — Coming July 2026</span>
+                <span className="text-sm font-medium">Download the App — Coming Spring 2027</span>
               </div>
             </div>
           </div>
