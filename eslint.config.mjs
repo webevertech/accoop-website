@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "server.js",
+    // Vendored build copy (gitignored); not part of CI lint.
+    "deploy/**",
   ]),
 ]);
 
