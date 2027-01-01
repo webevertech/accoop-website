@@ -203,8 +203,15 @@ function FileField({
   );
 }
 
-export default function JoinCoopForm({ initialMembershipType }: { initialMembershipType?: MembershipType }) {
-  const [form, setForm] = useState<FormState>(INITIAL);
+export default function JoinCoopForm({
+  initialMembershipType,
+  initialPublicAssistance = '',
+}: {
+  initialMembershipType?: MembershipType;
+  /** Pre-selects "Do you receive any public assistant?"; the applicant can still change it. */
+  initialPublicAssistance?: '' | 'yes';
+}) {
+  const [form, setForm] = useState<FormState>({ ...INITIAL, isPublicAssessment: initialPublicAssistance });
   const [membershipType, setMembershipType] = useState<MembershipType>(initialMembershipType ?? 'patron');
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
