@@ -36,21 +36,33 @@ export default function FormModal() {
   const [formType, setFormType] = useState<FormType>('inquiry');
   const [heading, setHeading] = useState<string | undefined>(undefined);
   const [membershipType, setMembershipType] = useState<MembershipType | undefined>(undefined);
+  const [publicAssistance, setPublicAssistance] = useState<'yes' | undefined>(undefined);
   const [loaded, setLoaded] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const handler = (e: Event) => {
-      const detail = (e as CustomEvent<{ formType?: FormType; heading?: string; membershipType?: MembershipType }>).detail;
+      const detail = (e as CustomEvent<{ formType?: FormType; heading?: string; membershipType?: MembershipType; publicAssistance?: 'yes' }>).detail;
       setFormType(detail?.formType ?? 'inquiry');
       setHeading(detail?.heading);
       setMembershipType(detail?.membershipType);
+      setPublicAssistance(detail?.publicAssistance);
       setLoaded(false);
       triggerRef.current = document.activeElement as HTMLElement;
       setOpen(true);
     };
     window.addEventListener('openFormModal', handler);
+
+    // `?join=vip` on any page: Boardwalk Basket's "Join with ACCOOP" lands straight in the VIP form.
+    // Its customers were just told that VIP is for people who receive public assistance.
+    if (new URLSearchParams(window.location.search).get('join') === 'vip') {
+      window.dispatchEvent(
+        new CustomEvent('openFormModal', {
+          detail: { formType: 'inquiry', heading: 'Apply for VIP Membership', membershipType: 'premium', publicAssistance: 'yes' },
+        })
+      );
+    }
     return () => window.removeEventListener('openFormModal', handler);
   }, []);
 
@@ -134,7 +146,7 @@ export default function FormModal() {
         </div>
         <div className="relative flex-1 min-h-0 overflow-y-auto bg-background">
           {formType === 'inquiry' ? (
-            <JoinCoopForm initialMembershipType={membershipType} />
+            <JoinCoopForm initialMembershipType={membershipType} initialPublicAssistance={publicAssistance} />
           ) : formType === 'vendor' ? (
             <VendorForm />
           ) : formType === 'sponsor' ? (

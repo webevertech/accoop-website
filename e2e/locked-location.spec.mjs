@@ -204,3 +204,40 @@ test.describe('Atlantic City locked location', () => {
     await expect(dlg).toContainText('Zip code is required.');
   });
 });
+
+// Business rule (docs/prds/vip-join-link.md): `?join=vip` opens the VIP form at once, public assistance on Yes.
+test.describe('VIP join link', () => {
+  const answer = (page) => dialog(page).locator('#isPublicAssessment');
+
+  test('opens the VIP form with public assistance on Yes, on any page', async ({ page }) => {
+    await mockApis(page);
+    for (const path of ['/membership?join=vip&return_url=https%3A%2F%2Fshop.example%2F%3Ftype%3Dvip', '/?join=vip']) {
+      await page.goto(path);
+      await expect(page.locator('#form-modal-title')).toHaveText('Apply for VIP Membership');
+      await expect(dialog(page).locator('#membershipType')).toHaveText('VIP Member');
+      await expect(answer(page)).toHaveText('Yes');
+      await expectLocked(page);
+    }
+  });
+
+  test('the answer can still be changed, and No is refused as before', async ({ page }) => {
+    const posts = await mockApis(page);
+    await page.goto('/membership?join=vip');
+    await answer(page).click();
+    await page.getByRole('option', { name: 'No', exact: true }).click();
+    await dialog(page).locator('input[type=checkbox]').check();
+    await dialog(page).locator('button[type=submit]').click();
+    await expect(dialog(page)).toContainText('This registration is strictly for public assistance recipients.');
+    expect(posts).toEqual([]);
+  });
+
+  test('without the link nothing opens, and the buttons leave the question empty', async ({ page }) => {
+    await mockApis(page);
+    await page.goto('/membership?join=other');
+    await expect(page.getByRole('button', { name: 'Apply for VIP Membership' }).first()).toBeVisible();
+    await expect(dialog(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Apply for VIP Membership' }).first().click();
+    await expect(dialog(page).locator('#membershipType')).toHaveText('VIP Member');
+    await expect(answer(page)).toHaveText('Select an option');
+  });
+});
